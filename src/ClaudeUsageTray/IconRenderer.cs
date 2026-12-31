@@ -39,34 +39,40 @@ public static class IconRenderer
 
     private static void DrawBar(Graphics graphics, UsageWindow? window, bool stale, bool light, Rectangle area)
     {
-        // The track keeps the level colour, so an empty bar still shows up red. It is opaque because
-        // icon handles do not carry partial transparency reliably.
-        var color = ColorOf(window, stale, light);
-        using var track = new SolidBrush(Mix(color, light ? Color.White : Color.Black));
-        graphics.FillRectangle(track, area);
+        var (outline, fill) = ColorsOf(window, stale, light);
+        using var outlineBrush = new SolidBrush(outline);
+        graphics.FillRectangle(outlineBrush, area);
+
+        // Everything is opaque: icon handles do not carry partial transparency reliably.
+        var border = Math.Max(1, area.Width / 16);
+        var inside = Rectangle.Inflate(area, -border, -border);
+        using var emptyBrush = new SolidBrush(light ? Color.White : Color.FromArgb(32, 32, 32));
+        graphics.FillRectangle(emptyBrush, inside);
         if (window is null || window.PercentLeft == 0) return;
 
-        using var fill = new SolidBrush(color);
-        var width = Math.Max(1, (int)Math.Round(area.Width * window.PercentLeft / 100.0));
-        graphics.FillRectangle(fill, area.X, area.Y, width, area.Height);
+        using var fillBrush = new SolidBrush(fill);
+        var width = Math.Max(1, (int)Math.Round(inside.Width * window.PercentLeft / 100.0));
+        graphics.FillRectangle(fillBrush, inside.X, inside.Y, width, inside.Height);
     }
 
-    private static Color Mix(Color color, Color background)
+    private static (Color Outline, Color Fill) ColorsOf(UsageWindow? window, bool stale, bool light)
     {
-        return Color.FromArgb(Channel(color.R, background.R), Channel(color.G, background.G),
-            Channel(color.B, background.B));
+        if (window is null || stale)
+        {
+            var grey = light ? Color.FromArgb(130, 130, 130) : Color.FromArgb(150, 150, 150);
+            return (grey, grey);
+        }
 
-        static int Channel(int from, int to) => (from * 45 + to * 55) / 100;
-    }
-
-    private static Color ColorOf(UsageWindow? window, bool stale, bool light)
-    {
-        if (window is null || stale) return light ? Color.FromArgb(130, 130, 130) : Color.FromArgb(150, 150, 150);
+        // A low bar has little fill to show its colour, so its outline takes the colour too.
+        var red = light ? Color.FromArgb(200, 30, 30) : Color.FromArgb(255, 100, 100);
+        var amber = light ? Color.FromArgb(175, 95, 0) : Color.FromArgb(255, 185, 50);
         return UsageText.LevelOf(window.PercentLeft) switch
         {
-            Level.Critical => light ? Color.FromArgb(200, 30, 30) : Color.FromArgb(255, 100, 100),
-            Level.Low => light ? Color.FromArgb(175, 95, 0) : Color.FromArgb(255, 185, 50),
-            _ => light ? Color.FromArgb(25, 25, 25) : Color.White,
+            Level.Critical => (red, red),
+            Level.Low => (amber, amber),
+            _ => light
+                ? (Color.FromArgb(60, 60, 60), Color.FromArgb(16, 124, 16))
+                : (Color.FromArgb(220, 220, 220), Color.FromArgb(108, 203, 95)),
         };
     }
 

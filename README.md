@@ -3,7 +3,7 @@
 A Windows tray icon that shows how much of your Claude limits is left.
 
 - **Top bar:** 5-hour limit. **Bottom bar:** weekly limit. A full bar means nothing is used yet.
-- **Colour:** white (black on a light taskbar), amber below 25% left, red below 10%, grey when the numbers are missing or out of date.
+- **Colour:** green, amber below 25% left, red below 10%, grey when the numbers are missing or out of date.
 - **Hover:** percentages and time until each reset.
 - **Click:** reset times, per-model weekly limits, refresh, start with Windows, exit.
 
