@@ -13,7 +13,7 @@ Windows 10 or 11 (x64), a Claude subscription, and Claude Code logged in on the 
 
 ## Install
 
-Download `ClaudeUsageTray` from the latest run under [Actions](../../actions), unzip it, put the `.exe` anywhere and run it. Windows may warn that the publisher is unknown, because the file is not signed.
+Download `ClaudeUsageTray.exe` from the [latest release](../../releases/latest), put it anywhere and run it. Windows may warn that the publisher is unknown, because the file is not signed.
 
 Or build `publish/ClaudeUsageTray.exe` yourself with the [.NET 10 SDK](https://dotnet.microsoft.com/download):
 
